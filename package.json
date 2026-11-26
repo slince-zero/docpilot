@@ -1,0 +1,23 @@
+{
+  "name": "docpilot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:push": "pnpm --filter @docpilot/server db:push",
+    "db:studio": "pnpm --filter @docpilot/server db:studio",
+    "ingest": "pnpm --filter @docpilot/server ingest",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "typescript": "^7.0.2"
+  }
+}

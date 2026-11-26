@@ -1,0 +1,41 @@
+@import 'tailwindcss';
+
+/* 回答区的 Markdown 排版 */
+@layer components {
+  .markdown > :first-child {
+    @apply mt-0;
+  }
+  .markdown p {
+    @apply my-2 leading-7;
+  }
+  .markdown ul {
+    @apply my-2 list-disc pl-6;
+  }
+  .markdown ol {
+    @apply my-2 list-decimal pl-6;
+  }
+  .markdown li {
+    @apply my-1 leading-7;
+  }
+  .markdown h1,
+  .markdown h2,
+  .markdown h3 {
+    @apply mt-4 mb-2 font-semibold;
+  }
+  .markdown :not(pre) > code {
+    @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-rose-600;
+  }
+  .markdown pre {
+    @apply my-3 overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm leading-6 text-slate-100;
+  }
+  .markdown blockquote {
+    @apply my-2 border-l-4 border-slate-200 pl-3 text-slate-600;
+  }
+  .markdown table {
+    @apply my-3 w-full border-collapse text-sm;
+  }
+  .markdown th,
+  .markdown td {
+    @apply border border-slate-200 px-2 py-1 text-left;
+  }
+}
