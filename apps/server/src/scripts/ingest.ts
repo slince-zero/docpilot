@@ -46,7 +46,10 @@ async function ingestFile(file: string, root: string) {
   }
 
   const title = extractTitle(markdown, path.basename(file, path.extname(file)));
-  const pieces = chunkMarkdown(markdown);
+  const pieces = chunkMarkdown(markdown, {
+    maxTokens: env.CHUNK_MAX_TOKENS,
+    overlapTokens: env.CHUNK_OVERLAP_TOKENS,
+  });
   if (!pieces.length) {
     console.log(`⚠️  ${source}（没有可用内容）`);
     return;
@@ -91,7 +94,7 @@ async function main() {
   const target = path.resolve(process.env.INIT_CWD ?? process.cwd(), arg);
   const root = (await stat(target)).isDirectory() ? target : path.dirname(target);
   const files = await collectFiles(target);
-  console.log(`📚 找到 ${files.length} 个文档，向量模型：${env.EMBEDDING_MODEL}`);
+  console.log(`📚 找到 ${files.length} 个文档，向量模型：${env.EMBEDDING_MODEL}（${env.EMBEDDING_PROVIDER}）`);
 
   for (const file of files) {
     try {

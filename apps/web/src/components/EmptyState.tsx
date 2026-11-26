@@ -1,31 +1,38 @@
-const EXAMPLES = [
-  'DocPilot 的文档是怎么切块的？',
-  '为什么 RAG 要做混合检索？',
-  '怎么把模型换成 DeepSeek？',
-];
+import { SparkMark } from './icons';
 
-export function EmptyState({ onPick }: { onPick: (q: string) => void }) {
+const EXAMPLES = ['DocPilot 的文档是怎么切块的？', '为什么 RAG 要做混合检索？', '怎么把模型换成 DeepSeek？'];
+
+function greetingText() {
+  const hour = new Date().getHours();
+  if (hour < 5) return '夜深了';
+  if (hour < 11) return '早上好';
+  if (hour < 13) return '中午好';
+  if (hour < 18) return '下午好';
+  return '晚上好';
+}
+
+export function Greeting() {
   return (
-    <div className="flex flex-col items-center pt-16 text-center">
-      <span className="grid size-12 place-items-center rounded-2xl bg-indigo-600 text-lg font-bold text-white">
-        D
-      </span>
-      <h2 className="mt-4 text-xl font-semibold">向你的技术文档提问</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        每个回答都会标注引用来源，悬停角标即可预览原文
-      </p>
-      <div className="mt-8 grid w-full max-w-md gap-2">
-        {EXAMPLES.map((q) => (
-          <button
-            key={q}
-            type="button"
-            onClick={() => onPick(q)}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50"
-          >
-            {q}
-          </button>
-        ))}
-      </div>
+    <h2 className="mb-8 flex items-center justify-center gap-3 text-center font-serif text-[32px] leading-tight font-normal text-ink-2 sm:text-[40px]">
+      <SparkMark className="size-8 shrink-0 text-brand sm:size-9" />
+      {greetingText()}，想查点什么？
+    </h2>
+  );
+}
+
+export function Suggestions({ onPick }: { onPick: (q: string) => void }) {
+  return (
+    <div className="mt-4 flex flex-wrap justify-center gap-2">
+      {EXAMPLES.map((q) => (
+        <button
+          key={q}
+          type="button"
+          onClick={() => onPick(q)}
+          className="rounded-lg border border-line bg-canvas px-3 py-1.5 text-sm text-ink-3 transition-colors hover:border-line-strong hover:bg-sand hover:text-ink"
+        >
+          {q}
+        </button>
+      ))}
     </div>
   );
 }

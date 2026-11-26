@@ -1,13 +1,16 @@
 import { useState, type KeyboardEvent } from 'react';
+import { ArrowUpIcon, BookIcon, StopIcon } from './icons';
 
 interface ComposerProps {
   busy: boolean;
+  model?: string;
   onSend: (text: string) => void;
   onStop: () => void;
 }
 
-export function Composer({ busy, onSend, onStop }: ComposerProps) {
+export function Composer({ busy, model, onSend, onStop }: ComposerProps) {
   const [value, setValue] = useState('');
+  const canSend = value.trim().length > 0 && !busy;
 
   const submit = () => {
     const text = value.trim();
@@ -30,34 +33,46 @@ export function Composer({ busy, onSend, onStop }: ComposerProps) {
         e.preventDefault();
         submit();
       }}
-      className="border-t border-slate-200 bg-white px-4 py-3"
+      className="rounded-[20px] border border-line bg-surface shadow-[0_4px_20px_rgba(20,20,19,0.04)] transition-[border-color,box-shadow] focus-within:border-line-strong focus-within:shadow-[0_4px_24px_rgba(20,20,19,0.09)]"
     >
-      <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-slate-300 px-3 py-2 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-100">
-        <textarea
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={onKeyDown}
-          rows={1}
-          placeholder="问点什么…（Enter 发送，Shift + Enter 换行）"
-          className="field-sizing-content max-h-40 min-h-6 flex-1 resize-none bg-transparent py-1 text-sm outline-none placeholder:text-slate-400"
-        />
-        {busy ? (
-          <button
-            type="button"
-            onClick={onStop}
-            className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700"
-          >
-            停止
-          </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={!value.trim()}
-            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            发送
-          </button>
-        )}
+      <textarea
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={onKeyDown}
+        rows={1}
+        autoFocus
+        placeholder="向文档提问…"
+        className="field-sizing-content block max-h-60 min-h-[52px] w-full resize-none bg-transparent px-4 pt-4 pb-1 text-[15px] leading-6 text-ink outline-none placeholder:text-ink-4"
+      />
+      <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-3">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2 py-1 text-xs text-ink-3">
+          <BookIcon className="size-3.5" />
+          文档问答
+        </span>
+        <div className="flex min-w-0 items-center gap-3">
+          {model && <span className="hidden truncate text-xs text-ink-4 sm:inline">{model}</span>}
+          {busy ? (
+            <button
+              type="button"
+              onClick={onStop}
+              aria-label="停止生成"
+              title="停止生成"
+              className="grid size-8 shrink-0 place-items-center rounded-lg bg-ink text-canvas transition-opacity hover:opacity-85"
+            >
+              <StopIcon />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label="发送"
+              title="发送（Enter）"
+              className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand text-white transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-brand"
+            >
+              <ArrowUpIcon className="size-4" />
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );

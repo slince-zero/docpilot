@@ -10,12 +10,18 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check": "tsx src/scripts/check.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.110",
+    "@ai-sdk/deepseek": "^3.0.91",
+    "@ai-sdk/google": "^4.0.128",
+    "@ai-sdk/openai": "^4.0.125",
     "@ai-sdk/openai-compatible": "^3.0.96",
     "@docpilot/shared": "workspace:*",
     "@hono/node-server": "^2.1.11",
+    "@huggingface/transformers": "^4.3.2",
     "ai": "^7.0.183",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.22",

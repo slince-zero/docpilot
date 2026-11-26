@@ -1,41 +1,146 @@
 @import 'tailwindcss';
 
-/* 回答区的 Markdown 排版 */
+/*
+ * 设计令牌：参考 Claude 的暖色系风格
+ * 米白画布 + 陶土橙强调色 + 偏暖的中性灰，标题和回答正文使用衬线字体
+ */
+@theme {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    sans-serif;
+  --font-serif:
+    'Tiempos Text', ui-serif, Georgia, 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-canvas: #faf9f5; /* 页面背景 */
+  --color-sidebar: #f5f4ed; /* 侧边栏 */
+  --color-surface: #ffffff; /* 输入框、卡片 */
+  --color-sand: #f0eee6; /* 用户气泡、悬停 */
+  --color-sand-strong: #e8e6dc;
+  --color-line: #e8e6dc; /* 边框 */
+  --color-line-strong: #d1cfc5;
+  --color-ink: #141413; /* 主文字 */
+  --color-ink-2: #3d3d3a;
+  --color-ink-3: #5e5d59;
+  --color-ink-4: #87867f; /* 辅助文字 */
+  --color-brand: #c96442; /* 陶土橙 */
+  --color-brand-hover: #b5573a;
+  --color-brand-soft: #f6e8e1;
+  --color-code: #30302e;
+  --color-danger: #b53333;
+  --color-success: #5f8a5a;
+
+  --animate-spin-slow: spin-slow 2.4s linear infinite;
+  @keyframes spin-slow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/* 跟随系统的深色模式 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #262624;
+    --color-sidebar: #1f1e1d;
+    --color-surface: #30302e;
+    --color-sand: #393936;
+    --color-sand-strong: #45443f;
+    --color-line: #3e3d39;
+    --color-line-strong: #57554f;
+    --color-ink: #f5f4ed;
+    --color-ink-2: #e5e3da;
+    --color-ink-3: #b0aea5;
+    --color-ink-4: #8a8880;
+    --color-brand: #d97757;
+    --color-brand-hover: #e38b6e;
+    --color-brand-soft: #4a3128;
+    --color-code: #1c1b1a;
+    --color-danger: #e07070;
+    --color-success: #8db887;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+::selection {
+  background: var(--color-brand-soft);
+}
+
+/* 细一点、偏暖的滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* 回答区的 Markdown 排版：衬线正文，宽松行高 */
 @layer components {
+  .markdown {
+    @apply font-serif text-[16.5px] leading-[1.75] text-ink;
+  }
   .markdown > :first-child {
     @apply mt-0;
   }
+  .markdown > :last-child {
+    @apply mb-0;
+  }
   .markdown p {
-    @apply my-2 leading-7;
+    @apply my-3;
   }
   .markdown ul {
-    @apply my-2 list-disc pl-6;
+    @apply my-3 list-disc pl-6 marker:text-ink-4;
   }
   .markdown ol {
-    @apply my-2 list-decimal pl-6;
+    @apply my-3 list-decimal pl-6 marker:text-ink-4;
   }
   .markdown li {
-    @apply my-1 leading-7;
+    @apply my-1.5 pl-1;
   }
   .markdown h1,
   .markdown h2,
+  .markdown h3,
+  .markdown h4 {
+    @apply mt-6 mb-2 font-serif font-medium text-ink;
+  }
+  .markdown h1 {
+    @apply text-2xl;
+  }
+  .markdown h2 {
+    @apply text-xl;
+  }
   .markdown h3 {
-    @apply mt-4 mb-2 font-semibold;
+    @apply text-lg;
+  }
+  .markdown strong {
+    @apply font-semibold;
+  }
+  .markdown a {
+    @apply text-brand underline decoration-brand/40 underline-offset-2 hover:decoration-brand;
   }
   .markdown :not(pre) > code {
-    @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-rose-600;
+    @apply rounded-md border border-line bg-sand px-1.5 py-0.5 font-mono text-[0.84em] text-ink-2;
   }
   .markdown pre {
-    @apply my-3 overflow-x-auto rounded-lg bg-slate-900 p-4 text-sm leading-6 text-slate-100;
+    @apply my-4 overflow-x-auto rounded-xl bg-code p-4 font-mono text-[13.5px] leading-6 text-[#f5f4ed];
+  }
+  .markdown pre code {
+    @apply font-mono;
   }
   .markdown blockquote {
-    @apply my-2 border-l-4 border-slate-200 pl-3 text-slate-600;
+    @apply my-3 border-l-2 border-line-strong pl-4 text-ink-3;
+  }
+  .markdown hr {
+    @apply my-6 border-line;
   }
   .markdown table {
-    @apply my-3 w-full border-collapse text-sm;
+    @apply my-4 w-full border-collapse font-sans text-sm;
   }
-  .markdown th,
+  .markdown th {
+    @apply border-b border-line-strong px-3 py-2 text-left font-medium text-ink-2;
+  }
   .markdown td {
-    @apply border border-slate-200 px-2 py-1 text-left;
+    @apply border-b border-line px-3 py-2 text-ink-2;
   }
 }

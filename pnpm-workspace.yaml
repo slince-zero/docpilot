@@ -2,5 +2,19 @@ packages:
   - apps/*
   - packages/*
 
-onlyBuiltDependencies:
-  - esbuild
+# 允许这些依赖执行安装脚本（本地向量模型需要 onnxruntime-node 和 sharp）
+allowBuilds:
+  esbuild: true
+  onnxruntime-node: true
+  sharp: true
+  protobufjs: true
+
+minimumReleaseAgeExclude:
+  - '@ai-sdk/gateway@4.0.156'
+  - '@ai-sdk/mcp@2.0.106'
+  - '@ai-sdk/openai-compatible@3.0.96'
+  - '@ai-sdk/provider-utils@5.0.85'
+  - '@ai-sdk/react@4.0.188'
+  - '@types/react@19.3.3'
+  - ai@7.0.183
+  - vite@8.4.0

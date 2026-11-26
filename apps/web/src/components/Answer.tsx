@@ -23,7 +23,7 @@ export function Answer({ text, sources, messageId }: AnswerProps) {
           );
         }
         return (
-          <a href={href} target="_blank" rel="noreferrer" className="text-indigo-600 underline">
+          <a href={href} target="_blank" rel="noreferrer">
             {children}
           </a>
         );
@@ -32,7 +32,7 @@ export function Answer({ text, sources, messageId }: AnswerProps) {
   }, [sources, messageId]);
 
   return (
-    <div className="markdown text-[15px] text-slate-800">
+    <div className="markdown">
       <Markdown components={components}>{linkifyCitations(text)}</Markdown>
     </div>
   );

@@ -9,8 +9,10 @@ import {
 } from 'ai';
 import { Hono } from 'hono';
 import { logger } from 'hono/logger';
-import { chatModel } from './ai/models';
-import { client } from './db';
+import { chatModel, chatModelLabel } from './ai/models';
+import { count, eq } from 'drizzle-orm';
+import { client, db } from './db';
+import { chunks, documents } from './db/schema';
 import { buildInstructions } from './rag/prompt';
 import { retrieve } from './rag/retrieve';
 
@@ -29,7 +31,7 @@ function lastUserText(messages: DocMessage[]): string {
 app.get('/api/health', async (c) => {
   try {
     await client`select 1`;
-    return c.json({ ok: true, model: env.CHAT_MODEL });
+    return c.json({ ok: true, provider: env.CHAT_PROVIDER, model: env.CHAT_MODEL });
   } catch (err) {
     return c.json({ ok: false, error: (err as Error).message }, 503);
   }
@@ -40,6 +42,22 @@ app.post('/api/search', async (c) => {
   const { query } = await c.req.json<{ query?: string }>();
   if (!query?.trim()) return c.json({ error: 'query 不能为空' }, 400);
   return c.json(await retrieve(query));
+});
+
+/** 已导入的文档列表（侧边栏使用） */
+app.get('/api/documents', async (c) => {
+  const rows = await db
+    .select({
+      id: documents.id,
+      title: documents.title,
+      source: documents.source,
+      chunks: count(chunks.id),
+    })
+    .from(documents)
+    .leftJoin(chunks, eq(chunks.documentId, documents.id))
+    .groupBy(documents.id)
+    .orderBy(documents.source);
+  return c.json(rows);
 });
 
 app.post('/api/chat', async (c) => {
@@ -58,7 +76,7 @@ app.post('/api/chat', async (c) => {
       stream: result.stream,
       originalMessages: messages,
       messageMetadata: ({ part }) => {
-        if (part.type === 'start') return { sources, model: env.CHAT_MODEL };
+        if (part.type === 'start') return { sources, model: chatModelLabel };
         if (part.type === 'finish') return { totalTokens: part.totalUsage.totalTokens };
       },
     }),

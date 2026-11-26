@@ -9,7 +9,8 @@
 | 层 | 选型 |
 |---|---|
 | 前端 | React 19 + Vite + TypeScript + Tailwind CSS v4 |
-| AI 接入 | Vercel AI SDK 7（`useChat` 流式对话，OpenAI 兼容接口） |
+| AI 接入 | Vercel AI SDK 7（`useChat` 流式对话），支持 OpenAI、Anthropic、Gemini、DeepSeek 及任意 OpenAI 兼容接口 |
+| 向量模型 | 默认本地运行 `bge-small-zh-v1.5`（transformers.js，免费、无需 Key），也可切换到远程向量接口 |
 | 后端 | Node.js + Hono |
 | 数据库 | PostgreSQL + pgvector + Drizzle ORM |
 | 工程 | pnpm monorepo，前后端共享类型 |
@@ -37,23 +38,26 @@ docpilot/
 
 ## 本地运行
 
-**前置条件**：Node.js 22+（推荐 24）、pnpm、Docker Desktop
+**前置条件**：Node.js 22+（推荐 24 LTS）、pnpm、Docker Desktop
 
 ```bash
-# 1. 配置环境变量，填入模型 API Key
+# 1. 配置环境变量（默认使用本地 Ollama，零成本；也可以改成任意厂商，见下方「模型配置」）
 cp .env.example .env
 
 # 2. 安装依赖
 pnpm install
 
-# 3. 启动数据库并建表
+# 3. 自检：测试对话模型和向量模型（首次会下载约 95MB 的向量模型）
+pnpm check
+
+# 4. 启动数据库并建表
 pnpm db:up
 pnpm db:push
 
-# 4. 导入示例文档（也可以换成你自己的 Markdown 目录）
+# 5. 导入示例文档（也可以换成你自己的 Markdown 目录）
 pnpm ingest ./sample-docs
 
-# 5. 启动前后端
+# 6. 启动前后端
 pnpm dev
 ```
 
@@ -75,19 +79,50 @@ curl -X POST http://localhost:8787/api/search \
 
 ## 模型配置
 
-所有模型都走 OpenAI 兼容接口，修改 `.env` 即可切换：
+对话模型和向量模型**分别配置**，可以混用不同厂商，比如用 Claude 对话、用本地模型做向量。所有选项都在 `.env` 里，不需要改代码。
 
-| 服务商 | CHAT_BASE_URL | 对话模型示例 | 向量模型（维度） |
-|---|---|---|---|
-| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` | `text-embedding-v4`（1024） |
-| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` | 无，需另配 |
-| OpenAI | `https://api.openai.com/v1` | 按需填写 | `text-embedding-3-small`（1536） |
+### 对话模型（`CHAT_PROVIDER`）
 
-> 修改 `EMBEDDING_DIM` 后，需要重新执行 `pnpm db:push`，并重新导入文档。
+| 取值 | 说明 | 示例 `CHAT_MODEL` |
+|---|---|---|
+| `openai` | OpenAI 官方 | `gpt-6-astra` |
+| `anthropic` | Anthropic 官方 | `claude-haiku-5-5` |
+| `google` | Google Gemini 官方 | `gemini-4-argon` |
+| `deepseek` | DeepSeek 官方 | `deepseek-v4-flash` |
+| `openai-compatible` | 任意 OpenAI 兼容接口，需填 `CHAT_BASE_URL` | 见下表 |
+
+常见的 OpenAI 兼容服务：
+
+| 服务 | `CHAT_BASE_URL` | 示例模型 |
+|---|---|---|
+| Ollama（本地，免费） | `http://localhost:11434/v1` | `qwen3:8b` |
+| 通义千问 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` |
+| OpenRouter、Token Harbor 等聚合平台 | 平台提供的 `/v1` 地址 | 平台上的模型 ID |
+
+`CHAT_API_KEY` 留空时，官方厂商会读取各自的默认环境变量（`OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`GOOGLE_GENERATIVE_AI_API_KEY`、`DEEPSEEK_API_KEY`）。
+
+### 向量模型（`EMBEDDING_PROVIDER`）
+
+| 取值 | 示例 `EMBEDDING_MODEL` | `EMBEDDING_DIM` |
+|---|---|---|
+| `local`（默认） | `Xenova/bge-small-zh-v1.5` | 512 |
+| `openai` | `text-embedding-3-small` | 1536，可调小 |
+| `google` | `gemini-embedding-001` | 768，可调 |
+| `openai-compatible` | 通义 `text-embedding-v4` / Ollama `bge-m3` | 1024 |
+
+- Anthropic 和 DeepSeek 没有向量模型，用它们对话时，向量模型请选别的厂商。
+- 向量模型和对话模型是同一厂商时，自动复用 `CHAT_API_KEY` 和 `CHAT_BASE_URL`。
+- 维度不能超过 2000（pgvector HNSW 索引的上限）。修改维度后要重新执行 `pnpm db:push`，并重新导入文档。
+
+配置完运行 `pnpm check`，可以分别验证对话模型和向量模型是否连通。
+
+### 新增厂商
+
+AI SDK 还有 Mistral、xAI、Groq 等官方包。接入方法：安装对应的 `@ai-sdk/*` 包，在 `apps/server/src/env.ts` 的厂商列表里加上名字，再在 `apps/server/src/ai/models.ts` 里加一个 `case`。
 
 ## 核心设计
 
-- **按标题层级切块**：每块记录标题路径和原文行号，超长章节再按段落滑窗切分，相邻块之间保留重叠。代码块不会被拆开。
+- **按标题层级切块**（默认每块约 450 token，适配 bge-small 的 512 token 上限）：每块记录标题路径和原文行号，超长章节再按段落滑窗切分，相邻块之间保留重叠。代码块不会被拆开。
 - **增量入库**：按文档内容哈希判断，没变化的文档跳过，避免重复消耗向量化费用。
 - **引用溯源**：后端把检索结果作为消息元数据（metadata）随流式响应下发；前端把回答中的 `[n]` 解析成角标，支持悬停预览和点击定位。
 - **防幻觉提示词**：模型只能根据检索到的资料回答，资料不足时明确拒答。
