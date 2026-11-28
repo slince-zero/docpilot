@@ -11,7 +11,7 @@ DocPilot 需要 Node.js 22 或更高版本、pnpm，以及 Docker（用于运行
 1. 复制 `.env.example` 为 `.env`，填入模型的 API Key。
 2. 执行 `pnpm install` 安装依赖。
 3. 执行 `pnpm db:up` 启动数据库，再执行 `pnpm db:push` 创建数据表。
-4. 执行 `pnpm ingest ./test-docs` 导入测试文档。
+4. 执行 `pnpm ingest ./sample-docs` 导入示例文档。
 5. 执行 `pnpm dev`，打开 http://localhost:5173 开始提问。
 
 ## 文档切块策略

@@ -31,7 +31,7 @@ docpilot/
 │           ├── rag/          # 切块 / 向量化 / 检索 / 提示词
 │           └── scripts/      # 文档入库脚本
 ├── packages/shared/          # 前后端共享类型（DocMessage、SourceChunk）
-├── test-docs/                # 测试文档（见下方「测试文档」一节）
+├── sample-docs/              # 示例文档
 ├── docker/init.sql           # 启用 pgvector 扩展
 └── docker-compose.yml
 ```
@@ -54,8 +54,8 @@ pnpm check
 pnpm db:up
 pnpm db:push
 
-# 5. 导入测试文档（也可以换成你自己的 Markdown 目录）
-pnpm ingest ./test-docs
+# 5. 导入示例文档（也可以换成你自己的 Markdown 目录）
+pnpm ingest ./sample-docs
 
 # 6. 启动前后端
 pnpm dev
@@ -76,21 +76,6 @@ curl -X POST http://localhost:8787/api/search \
 ```
 
 查看数据库：`pnpm db:studio`
-
-## 测试文档
-
-`test-docs/` 里是一套用来测试 RAG 效果的 Markdown 文档：
-
-- `test-docs/quillon/`：虚构框架 Quillon 的完整文档，包括快速开始、配置、路由、渲染、部署、错误码、更新日志和插件（英文）。框架是虚构的，模型只能根据文档回答，方便检验检索和引用是否准确。
-- `test-docs/docpilot/`：DocPilot 项目自身的说明文档（原 `sample-docs`），介绍项目用法和 RAG 基础概念。
-- `test-docs/edge-cases/`：切块器的边界情况，比如没有标题、超长段落、代码块里的 `#`、未闭合代码块、Front Matter、Setext 标题、空文件和嵌套目录。
-- `eval/quillon-seed.json`：配套的测试问题和标准答案，包含版本区分、跨文档推理、跨语言检索和应当拒答的问题，M2 阶段做评估时可以直接使用。
-
-```bash
-pnpm ingest ./test-docs
-```
-
-全部导入后一共是 3 个子目录、约 23 个 Markdown 文件。
 
 ## 模型配置
 
