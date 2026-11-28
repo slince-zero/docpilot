@@ -77,6 +77,18 @@ curl -X POST http://localhost:8787/api/search \
 
 查看数据库：`pnpm db:studio`
 
+## 测试文档
+
+`test-docs/` 里是一套用来测试 RAG 效果的 Markdown 文档：
+
+- `test-docs/quillon/`：虚构框架 Quillon 的完整文档，包括快速开始、配置、路由、渲染、部署、错误码、更新日志和插件（英文）。框架是虚构的，模型只能根据文档回答，方便检验检索和引用是否准确。
+- `test-docs/edge-cases/`：切块器的边界情况，比如没有标题、超长段落、代码块里的 `#`、未闭合代码块、Front Matter、Setext 标题、空文件和嵌套目录。
+- `eval/quillon-seed.json`：配套的测试问题和标准答案，包含版本区分、跨文档推理、跨语言检索和应当拒答的问题，M2 阶段做评估时可以直接使用。
+
+```bash
+pnpm ingest ./test-docs
+```
+
 ## 模型配置
 
 对话模型和向量模型**分别配置**，可以混用不同厂商，比如用 Claude 对话、用本地模型做向量。所有选项都在 `.env` 里，不需要改代码。
