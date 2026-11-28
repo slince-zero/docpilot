@@ -7,7 +7,7 @@ if (existsSync('../../.env')) process.loadEnvFile('../../.env');
 export default defineConfig({
   dialect: 'postgresql',
   schema: './src/db/schema.ts',
-  out: './drizzle',
+  out: './drizzle', // 生成的迁移文件输出目录
   dbCredentials: {
     url: process.env.DATABASE_URL ?? '',
   },

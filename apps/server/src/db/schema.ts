@@ -17,6 +17,7 @@ export const chunks = pgTable(
   'chunks',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    // 所属文档的 ID；文档被删除时，其关联的切片也会被删除,其中 references 表示设置外键
     documentId: uuid('document_id')
       .notNull()
       .references(() => documents.id, { onDelete: 'cascade' }),
@@ -29,10 +30,13 @@ export const chunks = pgTable(
     embedding: vector('embedding', { dimensions: EMBEDDING_DIM }).notNull(),
   },
   (t) => [
+    // index 是用来定义数据库索引，加快特定查询
+    // HNSW 向量索引，使用余弦距离加速近似相似度搜索
     index('chunks_embedding_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
     index('chunks_document_idx').on(t.documentId),
   ],
 );
 
+// $inferSelect 是 Drizzle 提供的一个类型推导工具
 export type Document = typeof documents.$inferSelect;
 export type Chunk = typeof chunks.$inferSelect;
