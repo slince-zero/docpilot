@@ -6,7 +6,7 @@
 >
 > 学习笔记和后续计划见 [LEARNING-NOTES.md](./LEARNING-NOTES.md)。
 
-## 技术栈
+## 技术栈  
 
 | 层 | 选型 |
 |---|---|
