@@ -1,6 +1,6 @@
 /**
  * 文档入库：读取 Markdown → 切块 → 向量化 → 写入 Postgres
- * 用法（在仓库根目录）：pnpm ingest ./sample-docs
+ * 用法（在仓库根目录）：pnpm ingest ./test-docs
  */
 import { env } from '../env';
 import { createHash } from 'node:crypto';
