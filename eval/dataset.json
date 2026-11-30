@@ -1,0 +1,392 @@
+{
+  "version": "1.0",
+  "corpus": [
+    "sample-docs/rag-basics.md",
+    "sample-docs/docpilot-guide.md"
+  ],
+  "cases": [
+    {
+      "id": "rag-001",
+      "category": "基础概念",
+      "question": "RAG 是如何利用知识库回答问题的？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "先检索知识库中与问题相关的资料，再将资料和问题一起交给模型生成回答。",
+        "key_points": [
+          "检索相关资料",
+          "将资料和问题一起交给模型生成回答"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "什么是 RAG",
+            "quote": "先从知识库中检索与问题相关的资料，再把资料和问题一起交给大模型生成回答。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-002",
+      "category": "基础概念",
+      "question": "向量检索怎样找到语义相近的文本？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "将文本转换为向量，通过余弦相似度寻找语义最接近的片段。",
+        "key_points": [
+          "将文本转成向量",
+          "使用余弦相似度寻找相近片段"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "向量检索",
+            "quote": "向量检索把文本转换成向量（embedding），通过余弦相似度找到语义最接近的片段。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-003",
+      "category": "多要点",
+      "question": "DocPilot 用什么存储向量，怎样加速检索？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "使用 PostgreSQL 的 pgvector 扩展存储向量，并使用 HNSW 索引加速近似最近邻查询。",
+        "key_points": [
+          "pgvector 存储向量",
+          "HNSW 索引加速查询"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "向量检索",
+            "quote": "DocPilot 使用 PostgreSQL 的 pgvector 扩展存储向量，并建立 HNSW 索引加速近似最近邻查询。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-004",
+      "category": "精确术语",
+      "question": "为什么搜索 useEffect 或版本号时，单靠向量检索可能不够？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "向量检索对专有名词、版本号和函数名等精确关键词不够敏感，可能召回不准。",
+        "key_points": [
+          "精确关键词可能召回不准"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "为什么要做混合检索",
+            "quote": "向量检索对专有名词、版本号、函数名这类精确关键词不够敏感，例如搜索 `useEffect` 或 `v7.0.2` 时可能召回不准。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-005",
+      "category": "基础概念",
+      "question": "混合检索结合了哪两种检索方式？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "结合向量检索与全文检索（关键词匹配）。",
+        "key_points": [
+          "向量检索",
+          "全文检索或关键词匹配"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "为什么要做混合检索",
+            "quote": "混合检索把向量检索和全文检索（关键词匹配，如 BM25）的结果合并"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-006",
+      "category": "基础概念",
+      "question": "Reranker 在混合检索中起什么作用？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "对合并后的候选片段重新打分，以进一步提升准确率。",
+        "key_points": [
+          "对候选片段重新打分"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "为什么要做混合检索",
+            "quote": "合并后还可以用重排模型（Reranker）对候选片段重新打分，进一步提升准确率。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-007",
+      "category": "指标",
+      "question": "Recall@K 在示例文档中衡量什么？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "衡量标准答案所在片段是否出现在前 K 个检索结果中。",
+        "key_points": [
+          "标准答案所在片段是否在前 K 个结果中"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "如何评估检索效果",
+            "quote": "**Recall@K**：标准答案所在的片段是否出现在前 K 个检索结果中。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-008",
+      "category": "指标",
+      "question": "MRR 用于衡量什么？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "衡量第一个正确片段排名的倒数的平均值，反映正确结果是否靠前。",
+        "key_points": [
+          "第一个正确片段的倒数排名的平均值",
+          "反映正确结果是否靠前"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "如何评估检索效果",
+            "quote": "**MRR**：第一个正确片段排名的倒数的平均值，衡量正确结果排得是否靠前。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-001",
+      "category": "环境要求",
+      "question": "运行 DocPilot 需要哪些基础软件？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "Node.js 22 或更高版本、pnpm 和 Docker。",
+        "key_points": [
+          "Node.js 22 或更高版本",
+          "pnpm",
+          "Docker"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "环境要求",
+            "quote": "DocPilot 需要 Node.js 22 或更高版本、pnpm，以及 Docker（用于运行 PostgreSQL + pgvector）。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-002",
+      "category": "操作命令",
+      "question": "如何启动数据库并创建数据表？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "运行 pnpm db:up 启动数据库，然后运行 pnpm db:push 创建数据表。",
+        "key_points": [
+          "pnpm db:up",
+          "pnpm db:push"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "安装与启动",
+            "quote": "执行 `pnpm db:up` 启动数据库，再执行 `pnpm db:push` 创建数据表。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-003",
+      "category": "同义改写",
+      "question": "怎么让项目读取示例知识库里的文档？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "运行 pnpm ingest ./sample-docs 导入示例文档。",
+        "key_points": [
+          "pnpm ingest ./sample-docs"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "安装与启动",
+            "quote": "执行 `pnpm ingest ./sample-docs` 导入示例文档。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-004",
+      "category": "操作命令",
+      "question": "启动应用后在哪里访问页面？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "执行 pnpm dev，然后访问 http://localhost:5173。",
+        "key_points": [
+          "执行 pnpm dev",
+          "访问 http://localhost:5173"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "安装与启动",
+            "quote": "执行 `pnpm dev`，打开 http://localhost:5173 开始提问。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-005",
+      "category": "溯源",
+      "question": "文档片段记录哪些信息来帮助追溯原文？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "记录标题路径和原文行号。",
+        "key_points": [
+          "标题路径",
+          "原文行号"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "文档切块策略",
+            "quote": "每个片段都会记录标题路径（例如\"快速开始 › 安装与启动\"）和原文行号，方便回答时溯源。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-006",
+      "category": "基础概念",
+      "question": "向量化时为什么给片段加上文档标题和标题路径？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "让片段语义更完整，帮助检索。",
+        "key_points": [
+          "补充片段语义上下文"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "文档切块策略",
+            "quote": "向量化时，每个片段前面会拼上文档标题和标题路径，让片段的语义更完整，检索更准确。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-007",
+      "category": "配置",
+      "question": "使用 DeepSeek 对话时，为什么还需要单独配置向量模型？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "DeepSeek 没有向量模型，需要单独配置 EMBEDDING_BASE_URL 和 EMBEDDING_API_KEY，指向通义或 OpenAI 的向量接口。",
+        "key_points": [
+          "DeepSeek 没有向量模型",
+          "单独配置向量接口地址和密钥"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "更换模型",
+            "quote": "DeepSeek 没有向量模型，所以使用 DeepSeek 对话时，需要单独配置 `EMBEDDING_BASE_URL` 和 `EMBEDDING_API_KEY`，指向通义或 OpenAI 的向量接口。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "guide-008",
+      "category": "操作步骤",
+      "question": "修改 EMBEDDING_DIM 之后，示例文档要求做什么？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "重新执行 pnpm db:push 并重新导入文档。",
+        "key_points": [
+          "重新执行 pnpm db:push",
+          "重新导入文档"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "更换模型",
+            "quote": "修改 `EMBEDDING_DIM`（向量维度）之后，需要重新执行 `pnpm db:push` 并重新导入文档。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cross-001",
+      "category": "跨章节",
+      "question": "示例文档如何导入，以及导入后向量存储在哪里？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "执行 pnpm ingest ./sample-docs；向量存储在 PostgreSQL 的 pgvector 扩展中。",
+        "key_points": [
+          "运行 pnpm ingest ./sample-docs",
+          "使用 PostgreSQL 的 pgvector 存储向量"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/docpilot-guide.md",
+            "section": "安装与启动",
+            "quote": "执行 `pnpm ingest ./sample-docs` 导入示例文档。"
+          },
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "向量检索",
+            "quote": "DocPilot 使用 PostgreSQL 的 pgvector 扩展存储向量，并建立 HNSW 索引加速近似最近邻查询。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-001",
+      "category": "无答案",
+      "question": "示例文档中如何配置企业微信单点登录？",
+      "answerable": false,
+      "ground_truth": {
+        "answer": "给定的示例文档中没有提供相关配置方法。",
+        "key_points": [
+          "明确说明给定文档没有提供该信息",
+          "不编造具体配置步骤"
+        ],
+        "evidence": []
+      }
+    },
+    {
+      "id": "missing-002",
+      "category": "无答案",
+      "question": "示例文档中如何配置每日自动备份到 S3？",
+      "answerable": false,
+      "ground_truth": {
+        "answer": "给定的示例文档中没有提供相关配置方法。",
+        "key_points": [
+          "明确说明给定文档没有提供该信息",
+          "不编造具体配置步骤"
+        ],
+        "evidence": []
+      }
+    },
+    {
+      "id": "missing-003",
+      "category": "无答案",
+      "question": "示例文档中如何设置 Redis 集群？",
+      "answerable": false,
+      "ground_truth": {
+        "answer": "给定的示例文档中没有提供相关配置方法。",
+        "key_points": [
+          "明确说明给定文档没有提供该信息",
+          "不编造具体配置步骤"
+        ],
+        "evidence": []
+      }
+    }
+  ]
+}
