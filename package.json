@@ -15,7 +15,8 @@
     "db:studio": "pnpm --filter @docpilot/server db:studio",
     "ingest": "pnpm --filter @docpilot/server ingest",
     "check": "pnpm --filter @docpilot/server check",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "eval": "pnpm --filter @docpilot/server eval"
   },
   "devDependencies": {
     "prettier": "^3.6.0",

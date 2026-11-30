@@ -11,7 +11,8 @@
     "db:generate": "drizzle-kit generate",
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
-    "check": "tsx src/scripts/check.ts"
+    "check": "tsx src/scripts/check.ts",
+    "eval": "tsx src/scripts/eval.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.110",

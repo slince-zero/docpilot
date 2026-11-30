@@ -6,3 +6,6 @@ dist
 *.log
 .vite
 .cache
+
+# Local evaluation outputs
+eval/results/
