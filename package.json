@@ -16,8 +16,7 @@
     "ingest": "pnpm --filter @docpilot/server ingest",
     "check": "pnpm --filter @docpilot/server check",
     "format": "prettier --write .",
-    "eval": "pnpm --filter @docpilot/server eval",
-    "eval:score": "node eval/score-retrieval.mjs"
+    "eval": "pnpm --filter @docpilot/server eval"
   },
   "devDependencies": {
     "prettier": "^3.6.0",
