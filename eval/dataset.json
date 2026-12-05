@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "corpus": [
     "sample-docs/rag-basics.md",
     "sample-docs/docpilot-guide.md"
@@ -342,6 +342,67 @@
             "source": "sample-docs/rag-basics.md",
             "section": "向量检索",
             "quote": "DocPilot 使用 PostgreSQL 的 pgvector 扩展存储向量，并建立 HNSW 索引加速近似最近邻查询。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-009",
+      "category": "精确术语",
+      "question": "向量检索在处理像 useEffect 这样的函数名时，为什么可能召回不准？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "因为向量检索对专有名词、版本号、函数名这类精确关键词不够敏感，所以召回可能不准。",
+        "key_points": [
+          "向量检索对精确关键词不够敏感",
+          "召回可能不准"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "为什么要做混合检索",
+            "quote": "向量检索对专有名词、版本号、函数名这类精确关键词不够敏感，例如搜索 `useEffect` 或 `v7.0.2` 时可能召回不准。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-010",
+      "category": "精确术语",
+      "question": "文档举了哪两个例子说明向量检索对精确关键词召回不准？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "搜索函数名 useEffect 或版本号 v7.0.2 时，向量检索可能召回不准。",
+        "key_points": [
+          "useEffect（函数名）",
+          "v7.0.2（版本号）"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "为什么要做混合检索",
+            "quote": "向量检索对专有名词、版本号、函数名这类精确关键词不够敏感，例如搜索 `useEffect` 或 `v7.0.2` 时可能召回不准。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rag-011",
+      "category": "精确术语",
+      "question": "针对版本号这类精确关键词检索不准的问题，混合检索是如何解决的？",
+      "answerable": true,
+      "ground_truth": {
+        "answer": "混合检索把向量检索和全文检索（关键词匹配）的结果合并，常用 RRF（倒数排名融合）算法排序，兼顾语义理解和精确匹配。",
+        "key_points": [
+          "合并向量检索和全文检索（关键词匹配）的结果",
+          "使用 RRF 算法排序",
+          "兼顾语义理解和精确匹配"
+        ],
+        "evidence": [
+          {
+            "source": "sample-docs/rag-basics.md",
+            "section": "为什么要做混合检索",
+            "quote": "混合检索把向量检索和全文检索（关键词匹配，如 BM25）的结果合并，常用 RRF（倒数排名融合）算法排序，兼顾语义理解和精确匹配。"
           }
         ]
       }

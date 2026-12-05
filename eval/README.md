@@ -1,6 +1,6 @@
 # DocPilot 小型问答评估集
 
-`dataset.json` 包含 20 道人工编写的种子题，以 `sample-docs/rag-basics.md` 和 `sample-docs/docpilot-guide.md` 的当前内容为评估语料。它用于学习和初步比较 RAG 检索与回答，不代表生产质量或真实用户分布。
+`dataset.json`（当前版本 1.1）包含 23 道人工编写的种子题，以 `sample-docs/rag-basics.md` 和 `sample-docs/docpilot-guide.md` 的当前内容为评估语料。它用于学习和初步比较 RAG 检索与回答，不代表生产质量或真实用户分布。其中 `rag-009`～`rag-011` 是「精确术语」类题目，专门针对 `useEffect`、`v7.0.2` 这类函数名/版本号，用来对比引入全文检索或混合检索前后，这类精确关键词的召回是否有提升——语义类问题本身对向量检索就不难，看不出混合检索的优势。
 
 - `question` 是待测问题；`category` 是题型；`answerable` 表示能否从上述两份文档回答。
 - `ground_truth.answer` 是参考答案，`key_points` 是判断答案完整性时应覆盖的要点。
