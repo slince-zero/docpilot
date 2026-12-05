@@ -31,15 +31,15 @@ function scoreRetrieval(item: Case, sources: Source[], corpus: string[], docs: {
 
 async function main() {
   const args = process.argv.slice(2);
-  const limitIndex = args.indexOf('--limit');
-  if (args.some((arg, i) => arg !== '--limit' && i !== limitIndex + 1) ||
-      (limitIndex >= 0 && (!/^\d+$/.test(args[limitIndex + 1] ?? '') || Number(args[limitIndex + 1]) < 1))) {
-    throw new Error('用法：pnpm eval [--limit 正整数]');
-  }
+  // 只接受两种形式：不带参数，或者正好 "--limit <正整数>"；其余任何多余/缺失的参数都报错
+  const usage = () => new Error('用法：pnpm eval [--limit 正整数]');
+  if (args.length !== 0 && !(args.length === 2 && args[0] === '--limit')) throw usage();
+  const limitArg = args[0] === '--limit' ? args[1] : undefined;
+  if (limitArg !== undefined && (!/^\d+$/.test(limitArg) || Number(limitArg) < 1)) throw usage();
   const input = await readFile(path.join(ROOT_DIR, 'eval/dataset.json'), 'utf8');
   const dataset = JSON.parse(input) as { version: string; corpus: string[]; cases: Case[] };
   if (!Array.isArray(dataset.cases) || !dataset.cases.length) throw new Error('评估集没有题目');
-  const cases = limitIndex < 0 ? dataset.cases : dataset.cases.slice(0, Number(args[limitIndex + 1]));
+  const cases = limitArg === undefined ? dataset.cases : dataset.cases.slice(0, Number(limitArg));
   const docs = await client<{ source: string; hash: string }[]>`select source, hash from documents order by source`;
   const results: Array<Case & { retrievalScore: Score; sources?: Source[]; answer?: string; usage?: unknown; error?: string }> = [];
   for (const [i, item] of cases.entries()) {
