@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { index, integer, pgTable, text, timestamp, uuid, vector } from 'drizzle-orm/pg-core';
 import { env } from '../env';
 
@@ -36,6 +37,16 @@ export const chunks = pgTable(
     // HNSW 向量索引，使用余弦距离加速近似相似度搜索
     index('chunks_embedding_idx').using('hnsw', t.embedding.op('vector_cosine_ops')),
     index('chunks_document_idx').on(t.documentId),
+    /**
+     * 全文检索索引：对 content 建 GIN 索引。分词配置用 'simple' 而不是 'english'——
+     * 'simple' 只做小写转换，不做英文词干还原（stemming）也不去停用词，能保留
+     * "useEffect"、"v7.0.2" 这类标识符和版本号的原样匹配（这正是向量检索的短板，
+     * 两者互补，见 rag/fulltext.ts）。PostgreSQL 内置的分词器对中文没有真正的分词
+     * 能力，连续汉字会被当成一整个词元，所以这个索引对中文长句基本不起作用。
+     * 'simple' 这里写成字面量而不是变量，是因为查询端（rag/fulltext.ts）必须用
+     * 完全相同的表达式才能命中这个索引——这两处要一起改。
+     */
+    index('chunks_content_fts_idx').using('gin', sql`to_tsvector('simple', ${t.content})`),
   ],
 );
 

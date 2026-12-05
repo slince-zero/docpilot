@@ -15,6 +15,8 @@ export interface SourceChunk {
   content: string;
   /** 余弦相似度 0~1 */
   similarity: number;
+  /** 这条片段是被哪种检索方式找到的：'vector' 向量检索、'fulltext' 全文检索，可能同时命中两种 */
+  matchedBy: ('vector' | 'fulltext')[];
 }
 
 /** 随助手消息一起下发的元数据 */

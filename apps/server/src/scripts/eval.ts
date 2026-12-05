@@ -64,7 +64,7 @@ async function main() {
     definition: '前5条中同源片段完整包含每条证据原文（忽略空白）才算命中；未匹配需复核。' };
   const report = { createdAt: new Date().toISOString(), datasetVersion: dataset.version,
     datasetSha256: createHash('sha256').update(input).digest('hex'), corpus: dataset.corpus,
-    config: { chatModel: chatModelLabel, embeddingProvider: env.EMBEDDING_PROVIDER, embeddingModel: env.EMBEDDING_MODEL, topK: env.TOP_K },
+    config: { chatModel: chatModelLabel, embeddingProvider: env.EMBEDDING_PROVIDER, embeddingModel: env.EMBEDDING_MODEL, topK: env.TOP_K, retrieval: 'hybrid(vector+fulltext, RRF k=60)' },
     indexedDocuments: docs, note: '切块参数未记录在索引中，不能从当前环境变量推断历史入库参数。检索分数不评价回答质量。', retrievalSummary,
     total: cases.length, failures, results };
   const dir = path.join(ROOT_DIR, 'eval/results');
