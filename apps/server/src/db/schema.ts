@@ -1,7 +1,9 @@
 import { index, integer, pgTable, text, timestamp, uuid, vector } from 'drizzle-orm/pg-core';
+import { env } from '../env';
 
-// 向量维度需与向量模型输出一致（见 .env 中的 EMBEDDING_DIM）
-export const EMBEDDING_DIM = Number(process.env.EMBEDDING_DIM ?? 1024);
+// 向量维度需与向量模型输出一致，统一从 env.ts 读取（它的默认值 512 和校验逻辑是唯一来源，
+// 这里不再重复写一份默认值，避免两处默认值不一致导致维度错位）
+export const EMBEDDING_DIM = env.EMBEDDING_DIM;
 
 export const documents = pgTable('documents', {
   id: uuid('id').primaryKey().defaultRandom(),
