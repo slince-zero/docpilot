@@ -31,3 +31,5 @@ pnpm eval --retrieval hybrid --retrieval-only
 ```
 
 两次使用同一题集、数据库和 TOP_K；报告的 config.retrieval 和 config.retrievalOnly 标识模式。retrieval-only 不生成回答、不调用对话模型；远程向量模型仍可能产生费用。可附加 --limit 1 试跑。网页问答默认仍使用混合检索。对比时还需确认数据库中的切块参数、向量模型及索引没有变化。
+
+全文检索第一版只提取英文术语和数字版本，多个术语按 OR 查询；纯中文问题退回向量检索。术语内部仍由 PostgreSQL simple 配置解析，拼写纠错和中文分词尚未支持。
