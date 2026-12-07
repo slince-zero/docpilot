@@ -1,12 +1,13 @@
 import { generateText } from 'ai';
 import { createHash } from 'node:crypto';
+import { parseArgs } from 'node:util';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chatModel, chatModelLabel } from '../ai/models';
 import { client } from '../db';
 import { env, ROOT_DIR } from '../env';
 import { buildInstructions } from '../rag/prompt';
-import { retrieve } from '../rag/retrieve';
+import { retrieve, type RetrievalMode } from '../rag/retrieve';
 
 type Evidence = { source: string; section: string; quote: string };
 type Case = { id: string; question: string; category: string; answerable: boolean; ground_truth: { evidence: Evidence[] } };
@@ -30,12 +31,23 @@ function scoreRetrieval(item: Case, sources: Source[], corpus: string[], docs: {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
-  // 只接受两种形式：不带参数，或者正好 "--limit <正整数>"；其余任何多余/缺失的参数都报错
-  const usage = () => new Error('用法：pnpm eval [--limit 正整数]');
-  if (args.length !== 0 && !(args.length === 2 && args[0] === '--limit')) throw usage();
-  const limitArg = args[0] === '--limit' ? args[1] : undefined;
-  if (limitArg !== undefined && (!/^\d+$/.test(limitArg) || Number(limitArg) < 1)) throw usage();
+  const { values } = parseArgs({
+    options: {
+      limit: { type: 'string' },
+      retrieval: { type: 'string', default: 'hybrid' },
+      'retrieval-only': { type: 'boolean', default: false },
+    },
+    strict: true,
+  });
+  const limitArg = values.limit;
+  if (limitArg !== undefined && (!/^\d+$/.test(limitArg) || Number(limitArg) < 1)) {
+    throw new Error('--limit 必须是正整数');
+  }
+  if (values.retrieval !== 'vector' && values.retrieval !== 'hybrid') {
+    throw new Error('--retrieval 必须是 vector 或 hybrid');
+  }
+  const mode: RetrievalMode = values.retrieval;
+  const retrievalOnly = values['retrieval-only'] ?? false;
   const input = await readFile(path.join(ROOT_DIR, 'eval/dataset.json'), 'utf8');
   const dataset = JSON.parse(input) as { version: string; corpus: string[]; cases: Case[] };
   if (!Array.isArray(dataset.cases) || !dataset.cases.length) throw new Error('评估集没有题目');
@@ -60,13 +72,17 @@ async function main() {
     console.log(`[${i + 1}/${cases.length}] ${item.id}`);
     let sources;
     try {
-      sources = await retrieve(item.question);
+      sources = await retrieve(item.question, env.TOP_K, mode);
     } catch (error) {
       results.push({ ...item, retrievalScore: { status: 'unavailable', score: null, reason: '检索失败' }, error: error instanceof Error ? error.message : String(error) });
       console.error(`  检索失败: ${item.id}`);
       continue;
     }
     const retrievalScore = scoreRetrieval(item, sources, dataset.corpus, docs);
+    if (retrievalOnly) {
+      results.push({ ...item, sources, retrievalScore });
+      continue;
+    }
     try {
       const response = await generateText({ model: chatModel, instructions: buildInstructions(sources), prompt: item.question });
       results.push({ ...item, sources, retrievalScore, answer: response.text, usage: response.usage });
@@ -85,7 +101,7 @@ async function main() {
     definition: '前5条中同源片段完整包含每条证据原文（忽略空白）才算命中；未匹配需复核。' };
   const report = { createdAt: new Date().toISOString(), datasetVersion: dataset.version,
     datasetSha256: createHash('sha256').update(input).digest('hex'), corpus: dataset.corpus,
-    config: { chatModel: chatModelLabel, embeddingProvider: env.EMBEDDING_PROVIDER, embeddingModel: env.EMBEDDING_MODEL, topK: env.TOP_K, retrieval: 'hybrid(vector+fulltext, RRF k=60)' },
+    config: { chatModel: chatModelLabel, embeddingProvider: env.EMBEDDING_PROVIDER, embeddingModel: env.EMBEDDING_MODEL, topK: env.TOP_K, retrieval: mode, retrievalOnly },
     indexedDocuments: docs, note: '切块参数未记录在索引中，不能从当前环境变量推断历史入库参数。检索分数不评价回答质量。', retrievalSummary,
     total: cases.length, failures, results };
   const dir = path.join(ROOT_DIR, 'eval/results');

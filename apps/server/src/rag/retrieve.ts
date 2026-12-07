@@ -42,8 +42,14 @@ async function vectorSearch(queryEmbedding: number[], limit: number): Promise<Re
  * "原始分数"融合，两种检索方式的分数量纲完全不同（余弦相似度 0~1，ts_rank 没有固定范围），
  * 没法直接比较分数大小，但"第几名"是可比的。
  */
-export async function retrieve(query: string, topK = env.TOP_K): Promise<SourceChunk[]> {
+export type RetrievalMode = 'vector' | 'hybrid';
+
+export async function retrieve(query: string, topK = env.TOP_K, mode: RetrievalMode = 'hybrid'): Promise<SourceChunk[]> {
   const embedding = await embedQuery(query);
+  if (mode === 'vector') {
+    const rows = await vectorSearch(embedding, topK);
+    return rows.map((row, i) => ({ ...row, index: i + 1, matchedBy: ['vector'] as const }));
+  }
   const poolSize = Math.max(topK * CANDIDATE_MULTIPLIER, MIN_CANDIDATES);
 
   const [vectorRows, fulltextRows] = await Promise.all([
