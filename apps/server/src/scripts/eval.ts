@@ -41,17 +41,38 @@ async function main() {
   if (!Array.isArray(dataset.cases) || !dataset.cases.length) throw new Error('评估集没有题目');
   const cases = limitArg === undefined ? dataset.cases : dataset.cases.slice(0, Number(limitArg));
   const docs = await client<{ source: string; hash: string }[]>`select source, hash from documents order by source`;
+  // 评分只针对固定的评估语料：避免额外或过期文档改变检索结果。
+  const usedSources = new Set<string>();
+  for (const file of dataset.corpus) {
+    const matches = docs.filter((doc) => file === doc.source || file.endsWith('/' + doc.source));
+    if (matches.length !== 1 || usedSources.has(matches[0]!.source)) {
+      throw new Error(`评估文档无法唯一对应数据库中的文档：${file}`);
+    }
+    const doc = matches[0]!;
+    usedSources.add(doc.source);
+    const content = await readFile(path.join(ROOT_DIR, file));
+    const hash = createHash('sha256').update(content).digest('hex');
+    if (hash !== doc.hash) throw new Error(`数据库文档与评估文档版本不一致：${file}，请先重新导入`);
+  }
+  if (docs.length !== usedSources.size) throw new Error('数据库中包含评估语料以外的文档，请使用隔离的评估数据库');
   const results: Array<Case & { retrievalScore: Score; sources?: Source[]; answer?: string; usage?: unknown; error?: string }> = [];
   for (const [i, item] of cases.entries()) {
     console.log(`[${i + 1}/${cases.length}] ${item.id}`);
+    let sources;
     try {
-      const sources = await retrieve(item.question);
-      const retrievalScore = scoreRetrieval(item, sources, dataset.corpus, docs);
+      sources = await retrieve(item.question);
+    } catch (error) {
+      results.push({ ...item, retrievalScore: { status: 'unavailable', score: null, reason: '检索失败' }, error: error instanceof Error ? error.message : String(error) });
+      console.error(`  检索失败: ${item.id}`);
+      continue;
+    }
+    const retrievalScore = scoreRetrieval(item, sources, dataset.corpus, docs);
+    try {
       const response = await generateText({ model: chatModel, instructions: buildInstructions(sources), prompt: item.question });
       results.push({ ...item, sources, retrievalScore, answer: response.text, usage: response.usage });
     } catch (error) {
-      results.push({ ...item, retrievalScore: { status: 'unavailable', score: null, reason: '运行失败' }, error: error instanceof Error ? error.message : String(error) });
-      console.error(`  失败: ${item.id}`);
+      results.push({ ...item, sources, retrievalScore, error: error instanceof Error ? error.message : String(error) });
+      console.error(`  回答生成失败: ${item.id}`);
     }
   }
   const failures = results.filter((r) => 'error' in (r as object)).length;
